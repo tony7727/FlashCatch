@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Captura Rápida — Notas al Instante</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151e32;
+      --surface-2: #1e293b;
+      --border: #2a3950;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --voice: #ef4444;
+      --voice-glow: rgba(239, 68, 68, 0.35);
+      --success: #10b981;
+      --success-hover: #059669;
+      --warning: #f59e0b;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      gap: 14px;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Zone 1: Voice & Quick Text */
+    .zone-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .voice-btn {
+      width: 100%;
+      min-height: 84px;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      font-size: 1.15rem;
+      font-weight: 700;
+      transition: transform 0.1s ease, box-shadow 0.2s ease, background 0.2s ease;
+      position: relative;
+    }
+
+    .voice-btn:active {
+      transform: scale(0.985);
+    }
+
+    .voice-btn.recording {
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      border-color: #fca5a5;
+      box-shadow: 0 0 24px var(--voice-glow);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 var(--voice-glow); }
+      70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .mic-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .voice-status {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .voice-status.error {
+      color: #fca5a5;
+    }
+
+    .voice-status.active {
+      color: #fecaca;
+      font-weight: 600;
+    }
+
+    .quick-textarea {
+      width: 100%;
+      min-height: 92px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.05rem;
+      line-height: 1.45;
+      padding: 12px 14px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .quick-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .quick-textarea::placeholder {
+      color: #64748b;
+    }
+
+    /* Zone 2: Quick Selections */
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      user-select: none;
+      flex: 1 1 auto;
+      text-align: center;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .pill:active {
+      transform: scale(0.97);
+    }
+
+    .pill.selected-cat {
+      background: var(--primary);
+      border-color: #93c5fd;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+    }
+
+    .pill.selected-tag {
+      background: #0f766e;
+      border-color: #5eead4;
+      color: #fff;
+    }
+
+    .pill-sm {
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      min-height: 42px;
+      flex: 0 1 auto;
+    }
+
+    /* Photo Row */
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .camera-btn {
+      flex: 1;
+      min-height: 52px;
+      border: 1.5px dashed var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px;
+    }
+
+    .camera-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .photo-preview-wrap {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px 6px 6px;
+    }
+
+    .photo-preview-wrap.visible {
+      display: flex;
+    }
+
+    .photo-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .remove-photo-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Save Button */
+    .save-btn {
+      width: 100%;
+      min-height: 64px;
+      border: none;
+      border-radius: 16px;
+      background: var(--success);
+      color: #042f2e;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+      transition: transform 0.1s ease, background 0.15s ease;
+      margin-top: auto;
+    }
+
+    .save-btn:hover {
+      background: var(--success-hover);
+      color: #fff;
+    }
+
+    .save-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* Notes History View */
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .action-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .action-btn.danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .note-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .note-cat-badge {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .note-text {
+      font-size: 0.98rem;
+      line-height: 1.45;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .note-tag {
+      background: var(--surface-2);
+      color: #5eead4;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .note-img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+
+    .note-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .note-del-btn {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 40px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #042f2e;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px 22px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* In-page Modal for Clear Confirmation */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 360px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Captura Rápida</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Vistas">
+        <button type="button" class="nav-tab active" id="tabCaptureBtn">Capturar</button>
+        <button type="button" class="nav-tab" id="tabHistoryBtn">Notas (<span id="notesCount">0</span>)</button>
+      </nav>
+    </header>
+
+    <!-- VIEW 1: CAPTURE -->
+    <main id="viewCapture" class="view active">
+      <!-- Top Zone: Voice + Quick Text -->
+      <section class="zone-card" aria-label="Captura de voz y texto">
+        <button type="button" id="voiceBtn" class="voice-btn">
+          <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+          <span id="voiceBtnLabel">Tocar para Dictar (ES)</span>
+        </button>
+        <div id="voiceStatus" class="voice-status">Listo para dictado por voz o texto rápido</div>
+        <textarea id="noteText" class="quick-textarea" placeholder="Escribe o dicta tu nota aquí..."></textarea>
+      </section>
+
+      <!-- Bottom Zone: Quick Selectors & Photo -->
+      <section class="zone-card" aria-label="Clasificación rápida">
+        <div>
+          <div class="section-label">
+            <span>Categoría</span>
+          </div>
+          <div class="pill-grid" id="categoryGrid"></div>
+        </div>
+
+        <div>
+          <div class="section-label">
+            <span>Etiquetas (Tags)</span>
+          </div>
+          <div class="pill-grid" id="tagGrid"></div>
+        </div>
+
+        <div>
+          <div class="section-label">
+            <span>Foto adjunta (opcional)</span>
+          </div>
+          <div class="photo-row">
+            <input type="file" id="cameraInput" class="hidden-input" accept="image/*" capture="environment" />
+            <button type="button" id="cameraBtn" class="camera-btn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+              <span>Cámara / Adjuntar Foto</span>
+            </button>
+            <div id="photoPreviewWrap" class="photo-preview-wrap">
+              <img id="photoThumb" class="photo-thumb" alt="Vista previa de foto" />
+              <button type="button" id="removePhotoBtn" class="remove-photo-btn">Quitar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <button type="button" id="saveBtn" class="save-btn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span>GUARDAR AL INSTANTE</span>
+      </button>
+    </main>
+
+    <!-- VIEW 2: HISTORY & JSON EXPORT -->
+    <section id="viewHistory" class="view" aria-label="Notas guardadas">
+      <div class="history-actions">
+        <button type="button" id="exportJsonBtn" class="action-btn primary">Descargar JSON</button>
+        <button type="button" id="copyJsonBtn" class="action-btn">Copiar JSON</button>
+        <button type="button" id="clearAllBtn" class="action-btn danger">Vaciar</button>
+      </div>
+
+      <div class="filter-bar" id="filterBar"></div>
+      <div class="notes-list" id="notesList"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h2 id="modalTitle" class="modal-title">¿Vaciar todas las notas?</h2>
+      <p class="modal-desc">Se eliminarán todas las notas y fotos guardadas localmente en este navegador. Descarga el JSON antes si quieres conservarlas.</p>
+      <div class="modal-btns">
+        <button type="button" id="cancelClearBtn" class="action-btn">Cancelar</button>
+        <button type="button" id="confirmClearBtn" class="action-btn danger">Sí, vaciar todo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'captura_rapida_notas_v1';
+      const CATEGORIES = ['Oasis', 'Personal', 'Compras', 'Idea', 'Urgente'];
+      const TAGS = ['Cliente', 'Producto', 'Llamar', 'Seguimiento', 'Casa', 'Terapeuta'];
+
+      let state = {
+        notes: [],
+        selectedCategory: 'Oasis',
+        selectedTags: [],
+        pendingImageRef: null,
+        pendingImageData: null,
+        activeFilter: 'Todas',
+        isRecording: false
+      };
+
+      // IndexedDB helper for lightweight image cache (keeps JSON clean)
+      const DB_NAME = 'CapturaRapidaMediaDB';
+      const STORE_NAME = 'images';
+      let dbPromise = null;
+      const memoryImageCache = {};
+
+      function openMediaDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) {
+              resolve(null);
+              return;
+            }
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+        return dbPromise;
+      }
+
+      async function saveImageToCache(refId, dataUrl) {
+        memoryImageCache[refId] = dataUrl;
+        const db = await openMediaDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(dataUrl, refId);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+
+      async function getImageFromCache(refId) {
+        if (!refId) return null;
+        if (memoryImageCache[refId]) return memoryImageCache[refId];
+        const db = await openMediaDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(refId);
+            req.onsuccess = () => {
+              if (req.result) memoryImageCache[refId] = req.result;
+              resolve(req.result || null);
+            };
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function clearImageCache() {
+        Object.keys(memoryImageCache).forEach((k) => delete memoryImageCache[k]);
+        const db = await openMediaDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+
+      // LocalStorage persistence
+      function loadNotes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.notes = parsed;
+            }
+          }
+        } catch (e) {
+          state.notes = [];
+        }
+      }
+
+      function persistNotes() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
+        } catch (e) {
+          showToast('Error al guardar en almacenamiento local');
+        }
+      }
+
+      // DOM elements
+      const tabCaptureBtn = document.getElementById('tabCaptureBtn');
+      const tabHistoryBtn = document.getElementById('tabHistoryBtn');
+      const viewCapture = document.getElementById('viewCapture');
+      const viewHistory = document.getElementById('viewHistory');
+      const notesCountEl = document.getElementById('notesCount');
+
+      const voiceBtn = document.getElementById('voiceBtn');
+      const voiceBtnLabel = document.getElementById('voiceBtnLabel');
+      const voiceStatus = document.getElementById('voiceStatus');
+      const noteText = document.getElementById('noteText');
+
+      const categoryGrid = document.getElementById('categoryGrid');
+      const tagGrid = document.getElementById('tagGrid');
+      const cameraInput = document.getElementById('cameraInput');
+      const cameraBtn = document.getElementById('cameraBtn');
+      const photoPreviewWrap = document.getElementById('photoPreviewWrap');
+      const photoThumb = document.getElementById('photoThumb');
+      const removePhotoBtn = document.getElementById('removePhotoBtn');
+      const saveBtn = document.getElementById('saveBtn');
+
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const copyJsonBtn = document.getElementById('copyJsonBtn');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const filterBar = document.getElementById('filterBar');
+      const notesList = document.getElementById('notesList');
+      const toastEl = document.getElementById('toast');
+
+      const confirmModal = document.getElementById('confirmModal');
+      const cancelClearBtn = document.getElementById('cancelClearBtn');
+      const confirmClearBtn = document.getElementById('confirmClearBtn');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2200);
+      }
+
+      // Render selectors
+      function renderCategories() {
+        categoryGrid.innerHTML = '';
+        CATEGORIES.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill' + (state.selectedCategory === cat ? ' selected-cat' : '');
+          btn.textContent = cat;
+          btn.addEventListener('click', () => {
+            state.selectedCategory = cat;
+            renderCategories();
+          });
+          categoryGrid.appendChild(btn);
+        });
+      }
+
+      function renderTags() {
+        tagGrid.innerHTML = '';
+        TAGS.forEach((tag) => {
+          const isSelected = state.selectedTags.includes(tag);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill pill-sm' + (isSelected ? ' selected-tag' : '');
+          btn.textContent = '#' + tag;
+          btn.addEventListener('click', () => {
+            if (isSelected) {
+              state.selectedTags = state.selectedTags.filter((t) => t !== tag);
+            } else {
+              state.selectedTags.push(tag);
+            }
+            renderTags();
+          });
+          tagGrid.appendChild(btn);
+        });
+      }
+
+      function updateNotesCount() {
+        notesCountEl.textContent = String(state.notes.length);
+      }
+
+      // Tabs
+      function switchTab(tab) {
+        if (tab === 'capture') {
+          tabCaptureBtn.classList.add('active');
+          tabHistoryBtn.classList.remove('active');
+          viewCapture.classList.add('active');
+          viewHistory.classList.remove('active');
+        } else {
+          tabHistoryBtn.classList.add('active');
+          tabCaptureBtn.classList.remove('active');
+          viewHistory.classList.add('active');
+          viewCapture.classList.remove('active');
+          renderFilterBar();
+          renderNotesList();
+        }
+      }
+
+      tabCaptureBtn.addEventListener('click', () => switchTab('capture'));
+      tabHistoryBtn.addEventListener('click', () => switchTab('history'));
+
+      // Speech Recognition (Spanish)
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let finalTranscriptBuffer = '';
+
+      if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'es-ES';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onstart = () => {
+          state.isRecording = true;
+          finalTranscriptBuffer = noteText.value.trim();
+          voiceBtn.classList.add('recording');
+          voiceBtnLabel.textContent = 'Escuchando... (Toca para parar)';
+          voiceStatus.textContent = 'Habla ahora en español';
+          voiceStatus.className = 'voice-status active';
+        };
+
+        recognition.onresult = (event) => {
+          let interim = '';
+          let newFinal = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              newFinal += transcript + ' ';
+            } else {
+              interim += transcript;
+            }
+          }
+          if (newFinal) {
+            finalTranscriptBuffer = (finalTranscriptBuffer + ' ' + newFinal).trim();
+          }
+          noteText.value = (finalTranscriptBuffer + (interim ? ' ' + interim : '')).trim();
+        };
+
+        recognition.onerror = (event) => {
+          state.isRecording = false;
+          voiceBtn.classList.remove('recording');
+          voiceBtnLabel.textContent = 'Tocar para Dictar (ES)';
+          if (event.error === 'not-allowed') {
+            voiceStatus.textContent = 'Permiso de micrófono denegado. Usa el teclado.';
+          } else if (event.error === 'no-speech') {
+            voiceStatus.textContent = 'No se detectó voz. Toca para intentar de nuevo.';
+          } else {
+            voiceStatus.textContent = 'Error de voz (' + event.error + '). Puedes escribir abajo.';
+          }
+          voiceStatus.className = 'voice-status error';
+        };
+
+        recognition.onend = () => {
+          state.isRecording = false;
+          voiceBtn.classList.remove('recording');
+          voiceBtnLabel.textContent = 'Tocar para Dictar (ES)';
+          if (!voiceStatus.classList.contains('error')) {
+            voiceStatus.textContent = 'Dictado finalizado. Listo para guardar.';
+            voiceStatus.className = 'voice-status';
+          }
+        };
+      }
+
+      voiceBtn.addEventListener('click', () => {
+        if (!recognition) {
+          voiceStatus.textContent = 'Dictado no compatible en este navegador. Usa el teclado de voz del teléfono.';
+          voiceStatus.className = 'voice-status error';
+          noteText.focus();
+          return;
+        }
+        if (state.isRecording) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch (e) {
+            recognition.stop();
+          }
+        }
+      });
+
+      // Photo compression & attachment
+      cameraBtn.addEventListener('click', () => {
+        cameraInput.click();
+      });
+
+      cameraInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            const refId = 'img_' + Date.now() + '.jpg';
+
+            state.pendingImageRef = refId;
+            state.pendingImageData = compressedDataUrl;
+            photoThumb.src = compressedDataUrl;
+            photoPreviewWrap.classList.add('visible');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        cameraInput.value = '';
+      });
+
+      removePhotoBtn.addEventListener('click', () => {
+        state.pendingImageRef = null;
+        state.pendingImageData = null;
+        photoThumb.src = '';
+        photoPreviewWrap.classList.remove('visible');
+      });
+
+      // Instant Save (no confirmation)
+      saveBtn.addEventListener('click', async () => {
+        if (state.isRecording && recognition) {
+          recognition.stop();
+        }
+
+        const textVal = noteText.value.trim();
+        if (!textVal && !state.pendingImageRef) {
+          showToast('Dicta, escribe o adjunta una foto primero');
+          noteText.focus();
+          return;
+        }
+
+        const now = new Date();
+        const noteObj = {
+          id: 'nota_' + now.getTime(),
+          fecha_iso: now.toISOString(),
+          categoria: state.selectedCategory,
+          tags: [...state.selectedTags],
+          texto: textVal,
+          imagen_ref: state.pendingImageRef || null
+        };
+
+        if (state.pendingImageRef && state.pendingImageData) {
+          await saveImageToCache(state.pendingImageRef, state.pendingImageData);
+        }
+
+        state.notes.unshift(noteObj);
+        persistNotes();
+        updateNotesCount();
+
+        // Reset form immediately for next capture
+        noteText.value = '';
+        finalTranscriptBuffer = '';
+        state.selectedTags = [];
+        state.pendingImageRef = null;
+        state.pendingImageData = null;
+        photoThumb.src = '';
+        photoPreviewWrap.classList.remove('visible');
+        voiceStatus.textContent = 'Listo para dictado por voz o texto rápido';
+        voiceStatus.className = 'voice-status';
+        renderTags();
+
+        if (navigator.vibrate) {
+          navigator.vibrate(40);
+        }
+        showToast('¡Nota guardada al instante!');
+      });
+
+      // History & Filtering
+      function renderFilterBar() {
+        const filters = ['Todas', ...CATEGORIES];
+        filterBar.innerHTML = '';
+        filters.forEach((f) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-chip' + (state.activeFilter === f ? ' active' : '');
+          btn.textContent = f;
+          btn.addEventListener('click', () => {
+            state.activeFilter = f;
+            renderFilterBar();
+            renderNotesList();
+          });
+          filterBar.appendChild(btn);
+        });
+      }
+
+      function formatLocalDate(isoStr) {
+        try {
+          const d = new Date(isoStr);
+          return d.toLocaleString('es-ES', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch (e) {
+          return isoStr;
+        }
+      }
+
+      async function renderNotesList() {
+        notesList.innerHTML = '';
+        const filtered = state.activeFilter === 'Todas'
+          ? state.notes
+          : state.notes.filter((n) => n.categoria === state.activeFilter);
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'No hay notas guardadas en esta categoría.';
+          notesList.appendChild(empty);
+          return;
+        }
+
+        for (const note of filtered) {
+          const card = document.createElement('article');
+          card.className = 'note-card';
+
+          const meta = document.createElement('div');
+          meta.className = 'note-meta';
+          const catBadge = document.createElement('span');
+          catBadge.className = 'note-cat-badge';
+          catBadge.textContent = note.categoria;
+          const dateSpan = document.createElement('span');
+          dateSpan.textContent = formatLocalDate(note.fecha_iso);
+          meta.appendChild(catBadge);
+          meta.appendChild(dateSpan);
+          card.appendChild(meta);
+
+          if (note.texto) {
+            const p = document.createElement('div');
+            p.className = 'note-text';
+            p.textContent = note.texto;
+            card.appendChild(p);
+          }
+
+          if (note.tags && note.tags.length > 0) {
+            const tagsDiv = document.createElement('div');
+            tagsDiv.className = 'note-tags';
+            note.tags.forEach((t) => {
+              const span = document.createElement('span');
+              span.className = 'note-tag';
+              span.textContent = '#' + t;
+              tagsDiv.appendChild(span);
+            });
+            card.appendChild(tagsDiv);
+          }
+
+          if (note.imagen_ref) {
+            const dataUrl = await getImageFromCache(note.imagen_ref);
+            if (dataUrl) {
+              const img = document.createElement('img');
+              img.className = 'note-img';
+              img.src = dataUrl;
+              img.alt = 'Foto de la nota';
+              card.appendChild(img);
+            } else {
+              const refNote = document.createElement('div');
+              refNote.style.fontSize = '0.8rem';
+              refNote.style.color = '#94a3b8';
+              refNote.textContent = 'Ref. imagen: ' + note.imagen_ref;
+              card.appendChild(refNote);
+            }
+          }
+
+          const footer = document.createElement('div');
+          footer.className = 'note-footer';
+          const idHint = document.createElement('span');
+          idHint.style.fontSize = '0.72rem';
+          idHint.style.color = '#64748b';
+          idHint.textContent = note.id;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'note-del-btn';
+          delBtn.textContent = 'Eliminar';
+          delBtn.addEventListener('click', () => {
+            state.notes = state.notes.filter((n) => n.id !== note.id);
+            persistNotes();
+            updateNotesCount();
+            renderNotesList();
+            showToast('Nota eliminada');
+          });
+
+          footer.appendChild(idHint);
+          footer.appendChild(delBtn);
+          card.appendChild(footer);
+          notesList.appendChild(card);
+        }
+      }
+
+      // Export & Copy JSON
+      exportJsonBtn.addEventListener('click', () => {
+        if (state.notes.length === 0) {
+          showToast('No hay notas para exportar');
+          return;
+        }
+        const jsonStr = JSON.stringify(state.notes, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'notas_captura_rapida_' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Archivo JSON descargado');
+      });
+
+      copyJsonBtn.addEventListener('click', async () => {
+        if (state.notes.length === 0) {
+          showToast('No hay notas para copiar');
+          return;
+        }
+        const jsonStr = JSON.stringify(state.notes, null, 2);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(jsonStr);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = jsonStr;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast('JSON copiado al portapapeles');
+        } catch (e) {
+          showToast('No se pudo copiar automáticamente');
+        }
+      });
+
+      // Clear all modal
+      clearAllBtn.addEventListener('click', () => {
+        if (state.notes.length === 0) {
+          showToast('La lista ya está vacía');
+          return;
+        }
+        confirmModal.classList.add('open');
+      });
+
+      cancelClearBtn.addEventListener('click', () => {
+        confirmModal.classList.remove('open');
+      });
+
+      confirmClearBtn.addEventListener('click', async () => {
+        state.notes = [];
+        persistNotes();
+        await clearImageCache();
+        updateNotesCount();
+        renderNotesList();
+        confirmModal.classList.remove('open');
+        showToast('Notas eliminadas');
+      });
+
+      // Init
+      loadNotes();
+      renderCategories();
+      renderTags();
+      updateNotesCount();
+    })();
+  </script>
+</body>
+</html>
