@@ -2,24 +2,41 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Captura Rápida — Notas al Instante</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" id="themeColorMeta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>Captura Rápida</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #151e32;
-      --surface-2: #1e293b;
-      --border: #2a3950;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2333;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
       --text: #f8fafc;
       --text-muted: #94a3b8;
+      --text-dim: #64748b;
       --primary: #3b82f6;
-      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
       --voice: #ef4444;
-      --voice-glow: rgba(239, 68, 68, 0.35);
+      --voice-glow: rgba(239, 68, 68, 0.32);
       --success: #10b981;
       --success-hover: #059669;
-      --warning: #f59e0b;
+      --teal-soft: rgba(20, 184, 166, 0.16);
+      --teal-text: #5eead4;
       --radius: 16px;
+    }
+
+    body.amoled {
+      --bg: #000000;
+      --surface: #0b0b0e;
+      --surface-2: #15151a;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.16);
     }
 
     * {
@@ -33,18 +50,19 @@
       background-color: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     .app-shell {
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
-      padding: 12px 14px 24px;
+      padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
-      gap: 14px;
+      min-height: 100dvh;
+      gap: 10px;
     }
 
     /* Top Navigation */
@@ -52,33 +70,58 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      padding: 2px 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
     }
 
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--success);
-      box-shadow: 0 0 10px var(--success);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
     }
 
     .nav-tabs {
       display: flex;
       background: var(--surface);
-      padding: 4px;
-      border-radius: 12px;
+      padding: 3px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      gap: 4px;
+      gap: 2px;
     }
 
     .nav-tab {
@@ -86,11 +129,12 @@
       background: transparent;
       color: var(--text-muted);
       font-weight: 600;
-      font-size: 0.9rem;
-      padding: 8px 14px;
-      border-radius: 9px;
+      font-size: 0.84rem;
+      padding: 6px 11px;
+      border-radius: 8px;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .nav-tab.active {
@@ -102,7 +146,7 @@
     .view {
       display: none;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
       flex: 1;
     }
 
@@ -110,33 +154,39 @@
       display: flex;
     }
 
-    /* Zone 1: Voice & Quick Text */
+    /* Unified Capture Card */
     .zone-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+    }
+
+    .capture-top-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
     }
 
     .voice-btn {
-      width: 100%;
-      min-height: 84px;
-      border: 2px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      flex: 1;
+      min-height: 50px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--surface-2);
       color: var(--text);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 10px;
       cursor: pointer;
-      font-size: 1.15rem;
+      font-size: 0.96rem;
       font-weight: 700;
       transition: transform 0.1s ease, box-shadow 0.2s ease, background 0.2s ease;
-      position: relative;
+      padding: 8px 12px;
     }
 
     .voice-btn:active {
@@ -146,27 +196,54 @@
     .voice-btn.recording {
       background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
       border-color: #fca5a5;
-      box-shadow: 0 0 24px var(--voice-glow);
+      box-shadow: 0 0 18px var(--voice-glow);
       animation: pulse 1.4s infinite;
     }
 
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 var(--voice-glow); }
-      70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
       100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
 
     .mic-icon {
-      width: 32px;
-      height: 32px;
+      width: 22px;
+      height: 22px;
       flex-shrink: 0;
     }
 
+    .mode-toggle-btn {
+      min-height: 50px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .mode-toggle-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #93c5fd;
+    }
+
     .voice-status {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       text-align: center;
-      min-height: 18px;
+      display: none;
+    }
+
+    .voice-status.visible {
+      display: block;
     }
 
     .voice-status.error {
@@ -180,65 +257,137 @@
 
     .quick-textarea {
       width: 100%;
-      min-height: 92px;
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
+      min-height: 104px;
+      background: transparent;
+      border: none;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       color: var(--text);
       font-family: inherit;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       line-height: 1.45;
-      padding: 12px 14px;
+      padding: 10px 2px;
       resize: vertical;
       outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .quick-textarea:focus {
-      border-color: var(--primary);
     }
 
     .quick-textarea::placeholder {
-      color: #64748b;
+      color: var(--text-dim);
     }
 
-    /* Zone 2: Quick Selections */
+    .modal-textarea {
+      width: 100%;
+      min-height: 100px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      padding: 10px 12px;
+      resize: vertical;
+      outline: none;
+    }
+
+    /* Compact Attachment Bar */
+    .attach-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .attach-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip-action-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .photo-preview-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 8px 4px 4px;
+    }
+
+    .photo-preview-wrap.visible {
+      display: flex;
+    }
+
+    .photo-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+
+    .remove-photo-btn {
+      background: transparent;
+      color: #f87171;
+      border: none;
+      padding: 4px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Compact Classification */
     .section-label {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-muted);
+      color: var(--text-dim);
       margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
 
     .pill-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     .pill {
-      border: 1.5px solid var(--border);
+      border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      border-radius: 12px;
-      padding: 11px 15px;
-      font-size: 0.95rem;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.12s ease;
       user-select: none;
       flex: 1 1 auto;
       text-align: center;
-      min-height: 46px;
+      min-height: 36px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
     }
 
     .pill:active {
@@ -247,136 +396,95 @@
 
     .pill.selected-cat {
       background: var(--primary);
-      border-color: #93c5fd;
+      border-color: var(--primary);
       color: #fff;
-      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
     }
 
     .pill.selected-tag {
       background: #0f766e;
-      border-color: #5eead4;
+      border-color: #14b8a6;
       color: #fff;
     }
 
     .pill-sm {
-      padding: 9px 13px;
-      font-size: 0.88rem;
-      min-height: 42px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      min-height: 32px;
       flex: 0 1 auto;
-    }
-
-    /* Photo Row */
-    .photo-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .camera-btn {
-      flex: 1;
-      min-height: 52px;
-      border: 1.5px dashed var(--border);
-      background: var(--bg);
-      color: var(--text);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 10px 14px;
-    }
-
-    .camera-btn:hover {
-      border-color: var(--primary);
-    }
-
-    .photo-preview-wrap {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px 10px 6px 6px;
-    }
-
-    .photo-preview-wrap.visible {
-      display: flex;
-    }
-
-    .photo-thumb {
-      width: 44px;
-      height: 44px;
       border-radius: 8px;
-      object-fit: cover;
-    }
-
-    .remove-photo-btn {
-      background: #334155;
-      color: #f8fafc;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
     }
 
     /* Save Button */
     .save-btn {
       width: 100%;
-      min-height: 64px;
+      min-height: 54px;
       border: none;
-      border-radius: 16px;
+      border-radius: 14px;
       background: var(--success);
       color: #042f2e;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: 0.01em;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
-      transition: transform 0.1s ease, background 0.15s ease;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.22);
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
       margin-top: auto;
     }
 
-    .save-btn:hover {
-      background: var(--success-hover);
-      color: #fff;
+    .save-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
     }
 
     .save-btn:active {
       transform: scale(0.985);
     }
 
+    @media (hover: hover) {
+      .chip-action-btn:hover {
+        border-color: var(--primary);
+        color: var(--text);
+      }
+      .save-btn:hover:not(:disabled) {
+        background: var(--success-hover);
+        color: #fff;
+      }
+      .icon-btn:hover {
+        color: var(--text);
+        border-color: var(--primary);
+      }
+    }
+
     /* Notes History View */
     .history-actions {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .action-btn {
       flex: 1;
-      min-height: 44px;
+      min-height: 40px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      border-radius: 12px;
-      font-size: 0.9rem;
+      border-radius: 11px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      padding: 8px 12px;
+      padding: 6px 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      white-space: nowrap;
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
     }
 
     .action-btn.primary {
@@ -385,16 +493,71 @@
       color: #fff;
     }
 
+    .action-btn.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #042f2e;
+      font-weight: 700;
+    }
+
     .action-btn.danger {
       color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 6px 34px 6px 12px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .search-clear-btn.visible {
+      display: block;
     }
 
     .filter-bar {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
     }
 
     .filter-chip {
@@ -402,8 +565,8 @@
       background: var(--surface);
       color: var(--text-muted);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.85rem;
+      padding: 6px 12px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -415,17 +578,23 @@
       color: #fff;
     }
 
+    .filter-chip.tag-active {
+      background: #0f766e;
+      border-color: #14b8a6;
+      color: #fff;
+    }
+
     .notes-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .note-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 13px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -436,107 +605,255 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
+    .note-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .note-cat-badge {
-      background: rgba(59, 130, 246, 0.18);
+      background: var(--primary-soft);
       color: #93c5fd;
-      padding: 3px 9px;
-      border-radius: 8px;
+      padding: 2px 8px;
+      border-radius: 6px;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
+    }
+
+    .note-list-badge {
+      background: var(--teal-soft);
+      color: var(--teal-text);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.73rem;
     }
 
     .note-text {
-      font-size: 0.98rem;
-      line-height: 1.45;
+      font-size: 0.96rem;
+      line-height: 1.42;
       color: var(--text);
       white-space: pre-wrap;
       word-break: break-word;
     }
 
+    /* Interactive Checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease;
+    }
+
+    .check-item:active {
+      background: var(--surface-2);
+    }
+
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .check-item.done .check-box {
+      background: var(--success);
+      border-color: var(--success);
+      color: #042f2e;
+    }
+
+    .check-label {
+      font-size: 0.95rem;
+      line-height: 1.35;
+      color: var(--text);
+      word-break: break-word;
+      transition: color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .check-item.done .check-label {
+      text-decoration: line-through;
+      color: var(--text-dim);
+      opacity: 0.75;
+    }
+
+    .inline-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .inline-add-input {
+      flex: 1;
+      height: 34px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      padding: 4px 10px;
+      outline: none;
+    }
+
+    .inline-add-input:focus {
+      border-color: var(--primary);
+    }
+
+    .inline-add-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .note-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
 
     .note-tag {
       background: var(--surface-2);
-      color: #5eead4;
-      font-size: 0.76rem;
+      color: var(--teal-text);
+      font-size: 0.75rem;
       font-weight: 600;
       padding: 3px 8px;
       border-radius: 6px;
+      border: none;
+      cursor: pointer;
     }
 
     .note-img {
       max-width: 100%;
-      max-height: 180px;
+      max-height: 170px;
       border-radius: 10px;
       object-fit: cover;
       border: 1px solid var(--border);
       align-self: flex-start;
+      cursor: zoom-in;
     }
 
     .note-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 2px;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
     }
 
-    .note-del-btn {
+    .note-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .note-link-btn {
       background: transparent;
       border: none;
-      color: #f87171;
-      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-size: 0.79rem;
       font-weight: 600;
+      padding: 3px 0;
       cursor: pointer;
-      padding: 4px 6px;
+    }
+
+    .note-link-btn.del {
+      color: #f87171;
     }
 
     .empty-state {
       text-align: center;
       color: var(--text-muted);
-      padding: 40px 16px;
+      padding: 36px 16px;
       background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: var(--radius);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: #10b981;
       color: #042f2e;
       font-weight: 700;
-      font-size: 0.95rem;
-      padding: 12px 22px;
+      font-size: 0.88rem;
+      padding: 10px 16px;
       border-radius: 999px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 100;
+      z-index: 300;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 28px);
     }
 
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
     }
 
-    /* In-page Modal for Clear Confirmation */
+    .toast.error {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .toast.info {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+    }
+
+    .toast-undo-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: inherit;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
@@ -550,32 +867,148 @@
 
     .modal-box {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 16px;
-      padding: 20px;
-      max-width: 360px;
+      padding: 16px;
+      max-width: 440px;
       width: 100%;
+      max-height: 88dvh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
     .modal-title {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       margin: 0;
     }
 
+    .modal-close-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
     .modal-desc {
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
       margin: 0;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .modal-btns {
       display: flex;
-      gap: 10px;
+      gap: 8px;
+    }
+
+    .modal-stack-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Settings */
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .setting-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .setting-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .select-input {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    .chip-manager {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chip-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip-text-input {
+      flex: 1;
+      min-height: 38px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .manage-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .manage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .manage-pill button {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.95rem;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 82dvh;
+      border-radius: 12px;
+      object-fit: contain;
     }
 
     .hidden-input {
@@ -590,79 +1023,104 @@
         <span class="brand-dot" aria-hidden="true"></span>
         <span>Captura Rápida</span>
       </div>
-      <nav class="nav-tabs" aria-label="Vistas">
-        <button type="button" class="nav-tab active" id="tabCaptureBtn">Capturar</button>
-        <button type="button" class="nav-tab" id="tabHistoryBtn">Notas (<span id="notesCount">0</span>)</button>
-      </nav>
+      <div class="topbar-right">
+        <nav class="nav-tabs" aria-label="Vistas">
+          <button type="button" class="nav-tab active" id="tabCaptureBtn">Capturar</button>
+          <button type="button" class="nav-tab" id="tabHistoryBtn">Notas (<span id="notesCount">0</span>)</button>
+        </nav>
+        <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Configuración" title="Configuración">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.41 1H21a2 2 0 0 1 0 4h-.09c-.64 0-1.15.4-1.51 1Z"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <!-- VIEW 1: CAPTURE -->
     <main id="viewCapture" class="view active">
-      <!-- Top Zone: Voice + Quick Text -->
-      <section class="zone-card" aria-label="Captura de voz y texto">
-        <button type="button" id="voiceBtn" class="voice-btn">
-          <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-            <line x1="12" x2="12" y1="19" y2="22"/>
-          </svg>
-          <span id="voiceBtnLabel">Tocar para Dictar (ES)</span>
-        </button>
-        <div id="voiceStatus" class="voice-status">Listo para dictado por voz o texto rápido</div>
-        <textarea id="noteText" class="quick-textarea" placeholder="Escribe o dicta tu nota aquí..."></textarea>
+      <section class="zone-card" aria-label="Captura de voz, texto y foto">
+        <div class="capture-top-row">
+          <button type="button" id="voiceBtn" class="voice-btn">
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+            <span id="voiceBtnLabel">Dictar</span>
+          </button>
+          <button type="button" id="listModeBtn" class="mode-toggle-btn" aria-pressed="false" title="Convertir en lista marcable">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 11 12 14 22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span>Lista</span>
+          </button>
+        </div>
+
+        <div id="voiceStatus" class="voice-status"></div>
+
+        <textarea id="noteText" class="quick-textarea" placeholder="Escribe o dicta tu nota rápida..."></textarea>
+
+        <div class="attach-bar">
+          <div class="attach-btns">
+            <input type="file" id="cameraInput" class="hidden-input" accept="image/*" capture="environment" />
+            <input type="file" id="galleryInput" class="hidden-input" accept="image/*" />
+            <button type="button" id="cameraBtn" class="chip-action-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+              <span>Cámara</span>
+            </button>
+            <button type="button" id="galleryBtn" class="chip-action-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                <circle cx="9" cy="9" r="2"/>
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+              </svg>
+              <span>Galería</span>
+            </button>
+          </div>
+          <div id="photoPreviewWrap" class="photo-preview-wrap">
+            <img id="photoThumb" class="photo-thumb" alt="Vista previa" />
+            <button type="button" id="removePhotoBtn" class="remove-photo-btn">Quitar</button>
+          </div>
+        </div>
       </section>
 
-      <!-- Bottom Zone: Quick Selectors & Photo -->
       <section class="zone-card" aria-label="Clasificación rápida">
         <div>
-          <div class="section-label">
-            <span>Categoría</span>
-          </div>
+          <div class="section-label">Categoría</div>
           <div class="pill-grid" id="categoryGrid"></div>
         </div>
 
         <div>
-          <div class="section-label">
-            <span>Etiquetas (Tags)</span>
-          </div>
+          <div class="section-label">Etiquetas</div>
           <div class="pill-grid" id="tagGrid"></div>
-        </div>
-
-        <div>
-          <div class="section-label">
-            <span>Foto adjunta (opcional)</span>
-          </div>
-          <div class="photo-row">
-            <input type="file" id="cameraInput" class="hidden-input" accept="image/*" capture="environment" />
-            <button type="button" id="cameraBtn" class="camera-btn">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-                <circle cx="12" cy="13" r="3"/>
-              </svg>
-              <span>Cámara / Adjuntar Foto</span>
-            </button>
-            <div id="photoPreviewWrap" class="photo-preview-wrap">
-              <img id="photoThumb" class="photo-thumb" alt="Vista previa de foto" />
-              <button type="button" id="removePhotoBtn" class="remove-photo-btn">Quitar</button>
-            </div>
-          </div>
         </div>
       </section>
 
       <button type="button" id="saveBtn" class="save-btn">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="20 6 9 17 4 12"/>
         </svg>
         <span>GUARDAR AL INSTANTE</span>
       </button>
     </main>
 
-    <!-- VIEW 2: HISTORY & JSON EXPORT -->
+    <!-- VIEW 2: HISTORY & BACKUP -->
     <section id="viewHistory" class="view" aria-label="Notas guardadas">
       <div class="history-actions">
-        <button type="button" id="exportJsonBtn" class="action-btn primary">Descargar JSON</button>
-        <button type="button" id="copyJsonBtn" class="action-btn">Copiar JSON</button>
+        <button type="button" id="openExportBtn" class="action-btn primary">Exportar</button>
+        <button type="button" id="importJsonBtn" class="action-btn">Importar</button>
         <button type="button" id="clearAllBtn" class="action-btn danger">Vaciar</button>
+        <input type="file" id="importFileInput" class="hidden-input" accept=".json,application/json" />
+      </div>
+
+      <div class="search-wrap">
+        <input type="search" id="searchInput" class="search-input" placeholder="Buscar notas, listas o #tags..." aria-label="Buscar notas" />
+        <button type="button" id="clearSearchBtn" class="search-clear-btn" aria-label="Limpiar búsqueda">&times;</button>
       </div>
 
       <div class="filter-bar" id="filterBar"></div>
@@ -672,10 +1130,14 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- Clear All Modal -->
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-box">
-      <h2 id="modalTitle" class="modal-title">¿Vaciar todas las notas?</h2>
-      <p class="modal-desc">Se eliminarán todas las notas y fotos guardadas localmente en este navegador. Descarga el JSON antes si quieres conservarlas.</p>
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">¿Vaciar todas las notas?</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="confirmModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <p class="modal-desc">Se eliminarán todas las notas, listas y fotos guardadas localmente. Usa <strong>Backup completo (con fotos)</strong> antes si quieres conservarlas.</p>
       <div class="modal-btns">
         <button type="button" id="cancelClearBtn" class="action-btn">Cancelar</button>
         <button type="button" id="confirmClearBtn" class="action-btn danger">Sí, vaciar todo</button>
@@ -683,33 +1145,168 @@
     </div>
   </div>
 
+  <!-- Export / Backup Modal -->
+  <div id="exportModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="exportModalTitle" class="modal-title">Exportar notas</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="exportModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <p class="modal-desc">Elige entre JSON ligero (solo texto y listas) o un backup completo con fotos.</p>
+      <div class="modal-stack-btns">
+        <button type="button" id="exportFullBtn" class="action-btn success">Backup completo (JSON + Fotos)</button>
+        <button type="button" id="exportLightBtn" class="action-btn primary">Descargar JSON ligero</button>
+        <button type="button" id="copyJsonBtn" class="action-btn">Copiar JSON al portapapeles</button>
+        <button type="button" id="shareBackupBtn" class="action-btn">Compartir archivo (WhatsApp / Drive...)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Note Modal -->
+  <div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="editModalTitle" class="modal-title">Editar nota</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="editModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="setting-sub">Un ítem por línea si es lista</span>
+        <button type="button" id="editListModeBtn" class="mode-toggle-btn" style="min-height:32px;padding:0 10px;font-size:0.8rem;">
+          <span>☑ Modo Lista</span>
+        </button>
+      </div>
+      <textarea id="editNoteText" class="modal-textarea" placeholder="Texto o ítems de la lista..."></textarea>
+      <div>
+        <div class="section-label">Categoría</div>
+        <div class="pill-grid" id="editCategoryGrid"></div>
+      </div>
+      <div>
+        <div class="section-label">Etiquetas</div>
+        <div class="pill-grid" id="editTagGrid"></div>
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="action-btn" data-close-modal="editModal">Cancelar</button>
+        <button type="button" id="saveEditBtn" class="action-btn success">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle" class="modal-title">Configuración</h2>
+        <button type="button" class="modal-close-btn" data-close-modal="settingsModal" aria-label="Cerrar">&times;</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Modo AMOLED negro puro</div>
+          <div class="setting-sub">Fondo #000000 para Galaxy S25</div>
+        </div>
+        <input type="checkbox" id="amoledToggle" style="width:20px;height:20px;accent-color:#3b82f6;" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Idioma de dictado</div>
+          <div class="setting-sub">Acento para reconocimiento de voz</div>
+        </div>
+        <select id="speechLangSelect" class="select-input">
+          <option value="es-ES">Español (España)</option>
+          <option value="es-419">Español (Latam)</option>
+          <option value="es-MX">Español (México)</option>
+          <option value="es-CO">Español (Colombia)</option>
+          <option value="es-AR">Español (Argentina)</option>
+          <option value="es-US">Español (EE. UU.)</option>
+        </select>
+      </div>
+
+      <div class="chip-manager">
+        <div class="section-label">Categorías</div>
+        <div class="chip-input-row">
+          <input type="text" id="newCatInput" class="chip-text-input" placeholder="Nueva categoría..." maxlength="24" />
+          <button type="button" id="addCatBtn" class="action-btn primary" style="flex:0 0 auto;">Añadir</button>
+        </div>
+        <div class="manage-pills" id="manageCategoriesList"></div>
+      </div>
+
+      <div class="chip-manager">
+        <div class="section-label">Etiquetas (#Tags)</div>
+        <div class="chip-input-row">
+          <input type="text" id="newTagInput" class="chip-text-input" placeholder="Nueva etiqueta..." maxlength="24" />
+          <button type="button" id="addTagBtn" class="action-btn primary" style="flex:0 0 auto;">Añadir</button>
+        </div>
+        <div class="manage-pills" id="manageTagsList"></div>
+      </div>
+
+      <button type="button" id="resetDefaultsBtn" class="action-btn danger">Restaurar categorías y etiquetas</button>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Vista previa de foto">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;max-width:95vw;">
+      <img id="lightboxImg" class="lightbox-img" alt="Foto ampliada" />
+      <button type="button" class="action-btn" data-close-modal="lightboxModal" style="flex:0 0 auto;min-width:130px;">Cerrar</button>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = 'captura_rapida_notas_v1';
-      const CATEGORIES = ['Oasis', 'Personal', 'Compras', 'Idea', 'Urgente'];
-      const TAGS = ['Cliente', 'Producto', 'Llamar', 'Seguimiento', 'Casa', 'Terapeuta'];
+      const DRAFT_KEY = 'captura_rapida_borrador_v1';
+      const SETTINGS_KEY = 'captura_rapida_config_v1';
+
+      const DEFAULT_CATEGORIES = ['Oasis', 'Personal', 'Compras', 'Idea', 'Urgente'];
+      const DEFAULT_TAGS = ['Cliente', 'Producto', 'Llamar', 'Seguimiento', 'Casa', 'Terapeuta'];
+      const SUPPORTED_LANGS = ['es-ES', 'es-419', 'es-MX', 'es-CO', 'es-AR', 'es-US'];
+
+      function detectDefaultLang() {
+        const nav = (navigator.language || '').trim();
+        if (SUPPORTED_LANGS.includes(nav)) return nav;
+        if (nav.toLowerCase().startsWith('es')) return 'es-419';
+        return 'es-ES';
+      }
+
+      let settings = {
+        amoled: false,
+        speechLang: detectDefaultLang(),
+        categories: [...DEFAULT_CATEGORIES],
+        tags: [...DEFAULT_TAGS]
+      };
 
       let state = {
         notes: [],
-        selectedCategory: 'Oasis',
+        selectedCategory: DEFAULT_CATEGORIES[0],
         selectedTags: [],
+        isChecklistMode: false,
         pendingImageRef: null,
         pendingImageData: null,
         activeFilter: 'Todas',
-        isRecording: false
+        activeTagFilter: null,
+        searchQuery: '',
+        isRecording: false,
+        isSaving: false,
+        editingNoteId: null,
+        editCategory: DEFAULT_CATEGORIES[0],
+        editTags: [],
+        editIsChecklist: false
       };
 
-      // IndexedDB helper for lightweight image cache (keeps JSON clean)
+      // IndexedDB helper for image cache
       const DB_NAME = 'CapturaRapidaMediaDB';
       const STORE_NAME = 'images';
       let dbPromise = null;
       const memoryImageCache = {};
+      const pendingDeleteTimers = {};
 
       function openMediaDB() {
         if (dbPromise) return dbPromise;
         dbPromise = new Promise((resolve) => {
           try {
             if (!window.indexedDB) {
+              dbPromise = null;
               resolve(null);
               return;
             }
@@ -721,8 +1318,12 @@
               }
             };
             req.onsuccess = () => resolve(req.result);
-            req.onerror = () => resolve(null);
+            req.onerror = () => {
+              dbPromise = null;
+              resolve(null);
+            };
           } catch (e) {
+            dbPromise = null;
             resolve(null);
           }
         });
@@ -730,6 +1331,7 @@
       }
 
       async function saveImageToCache(refId, dataUrl) {
+        if (!refId || !dataUrl) return;
         memoryImageCache[refId] = dataUrl;
         const db = await openMediaDB();
         if (!db) return;
@@ -765,6 +1367,23 @@
         });
       }
 
+      async function deleteImageFromCache(refId) {
+        if (!refId) return;
+        delete memoryImageCache[refId];
+        const db = await openMediaDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(refId);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+
       async function clearImageCache() {
         Object.keys(memoryImageCache).forEach((k) => delete memoryImageCache[k]);
         const db = await openMediaDB();
@@ -781,7 +1400,43 @@
         });
       }
 
-      // LocalStorage persistence
+      // Settings & Notes Persistence
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.amoled === 'boolean') settings.amoled = parsed.amoled;
+            if (parsed.speechLang && SUPPORTED_LANGS.includes(parsed.speechLang)) {
+              settings.speechLang = parsed.speechLang;
+            }
+            if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+              settings.categories = parsed.categories;
+            }
+            if (Array.isArray(parsed.tags)) {
+              settings.tags = parsed.tags;
+            }
+          }
+        } catch (e) {}
+        if (!settings.categories.includes(state.selectedCategory)) {
+          state.selectedCategory = settings.categories[0] || 'General';
+        }
+      }
+
+      function persistSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        } catch (e) {}
+      }
+
+      function applyTheme() {
+        document.body.classList.toggle('amoled', settings.amoled);
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) {
+          meta.setAttribute('content', settings.amoled ? '#000000' : '#090d16');
+        }
+      }
+
       function loadNotes() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -799,14 +1454,67 @@
       function persistNotes() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
+          return true;
         } catch (e) {
-          showToast('Error al guardar en almacenamiento local');
+          showToast('Error al guardar en almacenamiento local', 'error');
+          return false;
         }
       }
 
-      // DOM elements
+      // Draft auto-save
+      function saveDraft() {
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({
+            texto: noteText.value,
+            categoria: state.selectedCategory,
+            tags: state.selectedTags,
+            isChecklist: state.isChecklistMode,
+            pendingImageRef: state.pendingImageRef
+          }));
+        } catch (e) {}
+      }
+
+      function clearDraft() {
+        try {
+          localStorage.removeItem(DRAFT_KEY);
+        } catch (e) {}
+      }
+
+      async function loadDraft() {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (!raw) return;
+          const draft = JSON.parse(raw);
+          if (typeof draft.texto === 'string' && draft.texto) {
+            noteText.value = draft.texto;
+            committedSpeechText = draft.texto;
+          }
+          if (draft.categoria && settings.categories.includes(draft.categoria)) {
+            state.selectedCategory = draft.categoria;
+          }
+          if (Array.isArray(draft.tags)) {
+            state.selectedTags = draft.tags.filter((t) => settings.tags.includes(t));
+          }
+          if (typeof draft.isChecklist === 'boolean') {
+            state.isChecklistMode = draft.isChecklist;
+            syncChecklistModeUI();
+          }
+          if (draft.pendingImageRef) {
+            const imgData = await getImageFromCache(draft.pendingImageRef);
+            if (imgData) {
+              state.pendingImageRef = draft.pendingImageRef;
+              state.pendingImageData = imgData;
+              photoThumb.src = imgData;
+              photoPreviewWrap.classList.add('visible');
+            }
+          }
+        } catch (e) {}
+      }
+
+      // DOM Elements
       const tabCaptureBtn = document.getElementById('tabCaptureBtn');
       const tabHistoryBtn = document.getElementById('tabHistoryBtn');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
       const viewCapture = document.getElementById('viewCapture');
       const viewHistory = document.getElementById('viewHistory');
       const notesCountEl = document.getElementById('notesCount');
@@ -814,20 +1522,26 @@
       const voiceBtn = document.getElementById('voiceBtn');
       const voiceBtnLabel = document.getElementById('voiceBtnLabel');
       const voiceStatus = document.getElementById('voiceStatus');
+      const listModeBtn = document.getElementById('listModeBtn');
       const noteText = document.getElementById('noteText');
 
       const categoryGrid = document.getElementById('categoryGrid');
       const tagGrid = document.getElementById('tagGrid');
       const cameraInput = document.getElementById('cameraInput');
+      const galleryInput = document.getElementById('galleryInput');
       const cameraBtn = document.getElementById('cameraBtn');
+      const galleryBtn = document.getElementById('galleryBtn');
       const photoPreviewWrap = document.getElementById('photoPreviewWrap');
       const photoThumb = document.getElementById('photoThumb');
       const removePhotoBtn = document.getElementById('removePhotoBtn');
       const saveBtn = document.getElementById('saveBtn');
 
-      const exportJsonBtn = document.getElementById('exportJsonBtn');
-      const copyJsonBtn = document.getElementById('copyJsonBtn');
+      const openExportBtn = document.getElementById('openExportBtn');
+      const importJsonBtn = document.getElementById('importJsonBtn');
+      const importFileInput = document.getElementById('importFileInput');
       const clearAllBtn = document.getElementById('clearAllBtn');
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
       const filterBar = document.getElementById('filterBar');
       const notesList = document.getElementById('notesList');
       const toastEl = document.getElementById('toast');
@@ -836,49 +1550,195 @@
       const cancelClearBtn = document.getElementById('cancelClearBtn');
       const confirmClearBtn = document.getElementById('confirmClearBtn');
 
-      let toastTimer = null;
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toastEl.classList.remove('show');
-        }, 2200);
-      }
+      const exportModal = document.getElementById('exportModal');
+      const exportFullBtn = document.getElementById('exportFullBtn');
+      const exportLightBtn = document.getElementById('exportLightBtn');
+      const copyJsonBtn = document.getElementById('copyJsonBtn');
+      const shareBackupBtn = document.getElementById('shareBackupBtn');
 
-      // Render selectors
-      function renderCategories() {
-        categoryGrid.innerHTML = '';
-        CATEGORIES.forEach((cat) => {
+      const editModal = document.getElementById('editModal');
+      const editListModeBtn = document.getElementById('editListModeBtn');
+      const editNoteText = document.getElementById('editNoteText');
+      const editCategoryGrid = document.getElementById('editCategoryGrid');
+      const editTagGrid = document.getElementById('editTagGrid');
+      const saveEditBtn = document.getElementById('saveEditBtn');
+
+      const settingsModal = document.getElementById('settingsModal');
+      const amoledToggle = document.getElementById('amoledToggle');
+      const speechLangSelect = document.getElementById('speechLangSelect');
+      const newCatInput = document.getElementById('newCatInput');
+      const addCatBtn = document.getElementById('addCatBtn');
+      const manageCategoriesList = document.getElementById('manageCategoriesList');
+      const newTagInput = document.getElementById('newTagInput');
+      const addTagBtn = document.getElementById('addTagBtn');
+      const manageTagsList = document.getElementById('manageTagsList');
+      const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
+
+      const lightboxModal = document.getElementById('lightboxModal');
+      const lightboxImg = document.getElementById('lightboxImg');
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg, type = 'success', undoCallback = null, durationMs = 2400) {
+        clearTimeout(toastTimer);
+        toastEl.innerHTML = '';
+        toastEl.className = 'toast' + (type === 'error' ? ' error' : type === 'info' ? ' info' : '');
+
+        const span = document.createElement('span');
+        span.textContent = msg;
+        toastEl.appendChild(span);
+
+        if (typeof undoCallback === 'function') {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'pill' + (state.selectedCategory === cat ? ' selected-cat' : '');
-          btn.textContent = cat;
+          btn.className = 'toast-undo-btn';
+          btn.textContent = 'Deshacer';
           btn.addEventListener('click', () => {
-            state.selectedCategory = cat;
-            renderCategories();
+            clearTimeout(toastTimer);
+            toastEl.classList.remove('show');
+            undoCallback();
           });
-          categoryGrid.appendChild(btn);
+          toastEl.appendChild(btn);
+        }
+
+        toastEl.classList.add('show');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, durationMs);
+      }
+
+      // Modals & Android Back gesture
+      const modals = [confirmModal, exportModal, editModal, settingsModal, lightboxModal];
+
+      function openModal(modal) {
+        modal.classList.add('open');
+        try {
+          history.pushState({ modal: modal.id }, '');
+        } catch (e) {}
+      }
+
+      function closeModal(modal, fromPopstate = false) {
+        if (!modal.classList.contains('open')) return;
+        modal.classList.remove('open');
+        if (!fromPopstate && history.state && history.state.modal === modal.id) {
+          history.back();
+        }
+      }
+
+      function closeAllModals(fromPopstate = false) {
+        modals.forEach((m) => closeModal(m, fromPopstate));
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const m = document.getElementById(btn.getAttribute('data-close-modal'));
+          if (m) closeModal(m);
+        });
+      });
+
+      modals.forEach((m) => {
+        m.addEventListener('click', (e) => {
+          if (e.target === m) closeModal(m);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllModals(false);
+      });
+
+      window.addEventListener('popstate', () => {
+        const openM = modals.find((m) => m.classList.contains('open'));
+        if (openM) {
+          openM.classList.remove('open');
+          return;
+        }
+        if (viewHistory.classList.contains('active')) {
+          switchTab('capture', true);
+        }
+      });
+
+      // Checklist Helpers
+      function syncChecklistModeUI() {
+        listModeBtn.classList.toggle('active', state.isChecklistMode);
+        listModeBtn.setAttribute('aria-pressed', String(state.isChecklistMode));
+        noteText.placeholder = state.isChecklistMode
+          ? 'Un producto por línea (o separados por coma al dictar)...'
+          : 'Escribe o dicta tu nota rápida...';
+      }
+
+      listModeBtn.addEventListener('click', () => {
+        state.isChecklistMode = !state.isChecklistMode;
+        syncChecklistModeUI();
+        saveDraft();
+        noteText.focus();
+      });
+
+      function parseChecklistItems(rawText, existingItems = []) {
+        const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        let parts = lines;
+        if (lines.length === 1 && lines[0].includes(',')) {
+          parts = lines[0].split(',').map((p) => p.trim()).filter(Boolean);
+        }
+        const doneMap = new Map();
+        existingItems.forEach((it) => {
+          if (it && it.text) doneMap.set(it.text.toLowerCase(), Boolean(it.done));
+        });
+        return parts.map((text) => ({
+          text,
+          done: doneMap.get(text.toLowerCase()) || false
+        }));
+      }
+
+      function formatNoteForShareOrCopy(note) {
+        if (note.tipo === 'lista' && Array.isArray(note.items)) {
+          return note.items.map((it) => (it.done ? '☑ ' : '☐ ') + it.text).join('\n');
+        }
+        return note.texto || ('[' + note.categoria + '] ' + (note.tags || []).map((t) => '#' + t).join(' '));
+      }
+
+      // Pill rendering
+      function renderCategoryPills(container, selectedCat, onSelect) {
+        container.innerHTML = '';
+        settings.categories.forEach((cat) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill' + (selectedCat === cat ? ' selected-cat' : '');
+          btn.textContent = cat;
+          btn.addEventListener('click', () => onSelect(cat));
+          container.appendChild(btn);
         });
       }
 
-      function renderTags() {
-        tagGrid.innerHTML = '';
-        TAGS.forEach((tag) => {
-          const isSelected = state.selectedTags.includes(tag);
+      function renderTagPills(container, selectedTags, onToggle) {
+        container.innerHTML = '';
+        settings.tags.forEach((tag) => {
+          const isSelected = selectedTags.includes(tag);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'pill pill-sm' + (isSelected ? ' selected-tag' : '');
           btn.textContent = '#' + tag;
-          btn.addEventListener('click', () => {
-            if (isSelected) {
-              state.selectedTags = state.selectedTags.filter((t) => t !== tag);
-            } else {
-              state.selectedTags.push(tag);
-            }
-            renderTags();
-          });
-          tagGrid.appendChild(btn);
+          btn.addEventListener('click', () => onToggle(tag));
+          container.appendChild(btn);
+        });
+      }
+
+      function renderCategories() {
+        renderCategoryPills(categoryGrid, state.selectedCategory, (cat) => {
+          state.selectedCategory = cat;
+          renderCategories();
+          saveDraft();
+        });
+      }
+
+      function renderTags() {
+        renderTagPills(tagGrid, state.selectedTags, (tag) => {
+          if (state.selectedTags.includes(tag)) {
+            state.selectedTags = state.selectedTags.filter((t) => t !== tag);
+          } else {
+            state.selectedTags.push(tag);
+          }
+          renderTags();
+          saveDraft();
         });
       }
 
@@ -887,7 +1747,7 @@
       }
 
       // Tabs
-      function switchTab(tab) {
+      function switchTab(tab, fromPopstate = false) {
         if (tab === 'capture') {
           tabCaptureBtn.classList.add('active');
           tabHistoryBtn.classList.remove('active');
@@ -898,6 +1758,11 @@
           tabCaptureBtn.classList.remove('active');
           viewHistory.classList.add('active');
           viewCapture.classList.remove('active');
+          if (!fromPopstate) {
+            try {
+              history.pushState({ tab: 'history' }, '');
+            } catch (e) {}
+          }
           renderFilterBar();
           renderNotesList();
         }
@@ -906,102 +1771,147 @@
       tabCaptureBtn.addEventListener('click', () => switchTab('capture'));
       tabHistoryBtn.addEventListener('click', () => switchTab('history'));
 
-      // Speech Recognition (Spanish)
+      // Speech Recognition
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       let recognition = null;
-      let finalTranscriptBuffer = '';
+      let committedSpeechText = '';
+      let isUpdatingFromSpeech = false;
+      let ignoreSpeechEvents = false;
+      let lastFinalChunk = '';
+
+      function resetVoiceUI(statusMsg = '', isError = false) {
+        state.isRecording = false;
+        voiceBtn.classList.remove('recording');
+        voiceBtnLabel.textContent = 'Dictar (' + settings.speechLang.split('-')[1] + ')';
+        voiceStatus.textContent = statusMsg;
+        voiceStatus.className = 'voice-status' + (statusMsg ? ' visible' : '') + (isError ? ' error' : '');
+      }
 
       if (SpeechRecognition) {
         recognition = new SpeechRecognition();
-        recognition.lang = 'es-ES';
         recognition.continuous = true;
         recognition.interimResults = true;
 
         recognition.onstart = () => {
+          ignoreSpeechEvents = false;
           state.isRecording = true;
-          finalTranscriptBuffer = noteText.value.trim();
+          committedSpeechText = noteText.value.trim();
+          lastFinalChunk = '';
           voiceBtn.classList.add('recording');
-          voiceBtnLabel.textContent = 'Escuchando... (Toca para parar)';
-          voiceStatus.textContent = 'Habla ahora en español';
-          voiceStatus.className = 'voice-status active';
+          voiceBtnLabel.textContent = 'Escuchando... (Parar)';
+          voiceStatus.textContent = 'Habla ahora (' + settings.speechLang + ')';
+          voiceStatus.className = 'voice-status visible active';
         };
 
         recognition.onresult = (event) => {
+          if (ignoreSpeechEvents) return;
           let interim = '';
           let newFinal = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
-            const transcript = event.results[i][0].transcript;
+            const transcript = event.results[i][0].transcript.trim();
+            if (!transcript) continue;
             if (event.results[i].isFinal) {
-              newFinal += transcript + ' ';
+              if (transcript !== lastFinalChunk) {
+                newFinal += (newFinal ? ' ' : '') + transcript;
+                lastFinalChunk = transcript;
+              }
             } else {
-              interim += transcript;
+              interim += (interim ? ' ' : '') + transcript;
             }
           }
           if (newFinal) {
-            finalTranscriptBuffer = (finalTranscriptBuffer + ' ' + newFinal).trim();
+            committedSpeechText = (committedSpeechText + ' ' + newFinal).trim();
           }
-          noteText.value = (finalTranscriptBuffer + (interim ? ' ' + interim : '')).trim();
+          isUpdatingFromSpeech = true;
+          noteText.value = (committedSpeechText + (interim ? ' ' + interim : '')).trim();
+          isUpdatingFromSpeech = false;
+          saveDraft();
         };
 
         recognition.onerror = (event) => {
-          state.isRecording = false;
-          voiceBtn.classList.remove('recording');
-          voiceBtnLabel.textContent = 'Tocar para Dictar (ES)';
-          if (event.error === 'not-allowed') {
-            voiceStatus.textContent = 'Permiso de micrófono denegado. Usa el teclado.';
-          } else if (event.error === 'no-speech') {
-            voiceStatus.textContent = 'No se detectó voz. Toca para intentar de nuevo.';
-          } else {
-            voiceStatus.textContent = 'Error de voz (' + event.error + '). Puedes escribir abajo.';
+          if (ignoreSpeechEvents) return;
+          if (event.error === 'aborted') {
+            resetVoiceUI();
+            return;
           }
-          voiceStatus.className = 'voice-status error';
+          let msg = 'Error de voz (' + event.error + '). Puedes escribir abajo.';
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            msg = 'Permiso de micrófono denegado o requiere HTTPS. Usa el teclado de voz.';
+          } else if (event.error === 'no-speech') {
+            msg = 'No se detectó voz. Toca para intentar de nuevo.';
+          } else if (event.error === 'network') {
+            msg = 'Sin conexión para dictado web. Usa el micrófono del teclado Samsung.';
+          }
+          resetVoiceUI(msg, true);
         };
 
         recognition.onend = () => {
-          state.isRecording = false;
-          voiceBtn.classList.remove('recording');
-          voiceBtnLabel.textContent = 'Tocar para Dictar (ES)';
-          if (!voiceStatus.classList.contains('error')) {
-            voiceStatus.textContent = 'Dictado finalizado. Listo para guardar.';
-            voiceStatus.className = 'voice-status';
+          if (ignoreSpeechEvents) {
+            ignoreSpeechEvents = false;
+            return;
+          }
+          const hadError = voiceStatus.classList.contains('error');
+          if (!hadError) {
+            resetVoiceUI('', false);
+          } else {
+            state.isRecording = false;
+            voiceBtn.classList.remove('recording');
+            voiceBtnLabel.textContent = 'Dictar (' + settings.speechLang.split('-')[1] + ')';
           }
         };
       }
 
+      noteText.addEventListener('input', () => {
+        if (!isUpdatingFromSpeech) {
+          committedSpeechText = noteText.value.trim();
+        }
+        saveDraft();
+      });
+
       voiceBtn.addEventListener('click', () => {
+        if (!window.isSecureContext && location.protocol === 'file:') {
+          resetVoiceUI('Abre por HTTPS o localhost para micrófono web, o usa el teclado de voz.', true);
+          noteText.focus();
+          return;
+        }
         if (!recognition) {
-          voiceStatus.textContent = 'Dictado no compatible en este navegador. Usa el teclado de voz del teléfono.';
-          voiceStatus.className = 'voice-status error';
+          resetVoiceUI('Dictado web no compatible aquí. Usa el micrófono del teclado.', true);
           noteText.focus();
           return;
         }
         if (state.isRecording) {
-          recognition.stop();
+          try {
+            recognition.stop();
+          } catch (e) {
+            resetVoiceUI();
+          }
         } else {
           try {
+            recognition.lang = settings.speechLang;
             recognition.start();
           } catch (e) {
-            recognition.stop();
+            try { recognition.stop(); } catch (_) {}
+            resetVoiceUI();
           }
         }
       });
 
-      // Photo compression & attachment
-      cameraBtn.addEventListener('click', () => {
-        cameraInput.click();
-      });
+      // Photo handling
+      cameraBtn.addEventListener('click', () => cameraInput.click());
+      galleryBtn.addEventListener('click', () => galleryInput.click());
 
-      cameraInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
+      function handleSelectedImage(file) {
         if (!file) return;
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
 
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
+        showToast('Procesando foto...', 'info', null, 1400);
+
+        img.onload = async () => {
+          try {
             const maxDim = 900;
-            let w = img.width;
-            let h = img.height;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
             if (w > maxDim || h > maxDim) {
               if (w > h) {
                 h = Math.round((h * maxDim) / w);
@@ -1014,82 +1924,224 @@
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-            const refId = 'img_' + Date.now() + '.jpg';
+            const refId = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) + '.jpg';
 
+            if (state.pendingImageRef && state.pendingImageRef !== refId) {
+              await deleteImageFromCache(state.pendingImageRef);
+            }
+
+            await saveImageToCache(refId, compressedDataUrl);
             state.pendingImageRef = refId;
             state.pendingImageData = compressedDataUrl;
             photoThumb.src = compressedDataUrl;
             photoPreviewWrap.classList.add('visible');
-          };
-          img.src = ev.target.result;
+            saveDraft();
+            showToast('Foto adjuntada', 'success', null, 1300);
+          } catch (err) {
+            showToast('Error al comprimir la imagen', 'error');
+          } finally {
+            URL.revokeObjectURL(objectUrl);
+          }
         };
-        reader.readAsDataURL(file);
+
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          showToast('No se pudo leer la imagen', 'error');
+        };
+
+        img.src = objectUrl;
+      }
+
+      cameraInput.addEventListener('change', (e) => {
+        handleSelectedImage(e.target.files && e.target.files[0]);
         cameraInput.value = '';
       });
 
-      removePhotoBtn.addEventListener('click', () => {
+      galleryInput.addEventListener('change', (e) => {
+        handleSelectedImage(e.target.files && e.target.files[0]);
+        galleryInput.value = '';
+      });
+
+      removePhotoBtn.addEventListener('click', async () => {
+        if (state.pendingImageRef) {
+          await deleteImageFromCache(state.pendingImageRef);
+        }
         state.pendingImageRef = null;
         state.pendingImageData = null;
         photoThumb.src = '';
         photoPreviewWrap.classList.remove('visible');
+        saveDraft();
       });
 
-      // Instant Save (no confirmation)
+      photoThumb.addEventListener('click', () => {
+        if (state.pendingImageData) openLightbox(state.pendingImageData);
+      });
+
+      function openLightbox(src) {
+        lightboxImg.src = src;
+        openModal(lightboxModal);
+      }
+
+      function generateNoteId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return 'nota_' + window.crypto.randomUUID().slice(0, 12);
+        }
+        return 'nota_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      // Instant Save
       saveBtn.addEventListener('click', async () => {
+        if (state.isSaving) return;
+
         if (state.isRecording && recognition) {
-          recognition.stop();
+          ignoreSpeechEvents = true;
+          try { recognition.stop(); } catch (_) {}
+          resetVoiceUI();
         }
 
         const textVal = noteText.value.trim();
         if (!textVal && !state.pendingImageRef) {
-          showToast('Dicta, escribe o adjunta una foto primero');
+          showToast('Escribe, dicta o adjunta una foto primero', 'error');
           noteText.focus();
           return;
         }
 
-        const now = new Date();
-        const noteObj = {
-          id: 'nota_' + now.getTime(),
-          fecha_iso: now.toISOString(),
-          categoria: state.selectedCategory,
-          tags: [...state.selectedTags],
-          texto: textVal,
-          imagen_ref: state.pendingImageRef || null
-        };
+        state.isSaving = true;
+        saveBtn.disabled = true;
 
-        if (state.pendingImageRef && state.pendingImageData) {
-          await saveImageToCache(state.pendingImageRef, state.pendingImageData);
+        try {
+          const now = new Date();
+          const isList = state.isChecklistMode && textVal.length > 0;
+          const items = isList ? parseChecklistItems(textVal) : null;
+
+          const noteObj = {
+            id: generateNoteId(),
+            fecha_iso: now.toISOString(),
+            categoria: state.selectedCategory,
+            tags: [...state.selectedTags],
+            tipo: isList ? 'lista' : 'nota',
+            texto: isList ? items.map((it) => it.text).join('\n') : textVal,
+            items: items,
+            imagen_ref: state.pendingImageRef || null
+          };
+
+          if (state.pendingImageRef && state.pendingImageData) {
+            await saveImageToCache(state.pendingImageRef, state.pendingImageData);
+          }
+
+          state.notes.unshift(noteObj);
+          if (!persistNotes()) return;
+          updateNotesCount();
+
+          // Reset form cleanly
+          noteText.value = '';
+          committedSpeechText = '';
+          lastFinalChunk = '';
+          state.selectedTags = [];
+          state.isChecklistMode = false;
+          syncChecklistModeUI();
+          state.pendingImageRef = null;
+          state.pendingImageData = null;
+          photoThumb.src = '';
+          photoPreviewWrap.classList.remove('visible');
+          resetVoiceUI();
+          renderTags();
+          clearDraft();
+
+          if (navigator.vibrate) navigator.vibrate(35);
+          showToast(isList ? '¡Lista guardada!' : '¡Nota guardada al instante!');
+        } finally {
+          state.isSaving = false;
+          saveBtn.disabled = false;
         }
-
-        state.notes.unshift(noteObj);
-        persistNotes();
-        updateNotesCount();
-
-        // Reset form immediately for next capture
-        noteText.value = '';
-        finalTranscriptBuffer = '';
-        state.selectedTags = [];
-        state.pendingImageRef = null;
-        state.pendingImageData = null;
-        photoThumb.src = '';
-        photoPreviewWrap.classList.remove('visible');
-        voiceStatus.textContent = 'Listo para dictado por voz o texto rápido';
-        voiceStatus.className = 'voice-status';
-        renderTags();
-
-        if (navigator.vibrate) {
-          navigator.vibrate(40);
-        }
-        showToast('¡Nota guardada al instante!');
       });
 
-      // History & Filtering
+      // Clipboard helper
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.readOnly = true;
+        ta.setAttribute('aria-hidden', 'true');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (!ok) throw new Error('copy failed');
+      }
+
+      // Share helper
+      async function shareNote(note, imgDataUrl) {
+        const header = '[' + note.categoria + '] ' + (note.tags && note.tags.length ? note.tags.map((t) => '#' + t).join(' ') : '');
+        const body = formatNoteForShareOrCopy(note);
+        const fullText = [header.trim(), body].filter(Boolean).join('\n');
+
+        if (navigator.share) {
+          try {
+            const shareData = { title: 'Nota — ' + note.categoria, text: fullText };
+            if (imgDataUrl && navigator.canShare) {
+              const res = await fetch(imgDataUrl);
+              const blob = await res.blob();
+              const file = new File([blob], note.imagen_ref || 'foto_nota.jpg', { type: 'image/jpeg' });
+              if (navigator.canShare({ files: [file] })) {
+                shareData.files = [file];
+              }
+            }
+            await navigator.share(shareData);
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+
+        try {
+          await copyTextToClipboard(fullText);
+          showToast('Copiado al portapapeles', 'info');
+        } catch (e) {
+          showToast('No se pudo compartir aquí', 'error');
+        }
+      }
+
+      // History, Search & Filtering
+      searchInput.addEventListener('input', () => {
+        state.searchQuery = searchInput.value.trim().toLowerCase();
+        clearSearchBtn.classList.toggle('visible', state.searchQuery.length > 0);
+        renderNotesList();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        clearSearchBtn.classList.remove('visible');
+        renderNotesList();
+      });
+
       function renderFilterBar() {
-        const filters = ['Todas', ...CATEGORIES];
+        const filters = ['Todas', ...settings.categories];
         filterBar.innerHTML = '';
+
+        if (state.activeTagFilter) {
+          const tagChip = document.createElement('button');
+          tagChip.type = 'button';
+          tagChip.className = 'filter-chip tag-active';
+          tagChip.textContent = '#' + state.activeTagFilter + ' ×';
+          tagChip.addEventListener('click', () => {
+            state.activeTagFilter = null;
+            renderFilterBar();
+            renderNotesList();
+          });
+          filterBar.appendChild(tagChip);
+        }
+
         filters.forEach((f) => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -1106,8 +2158,7 @@
 
       function formatLocalDate(isoStr) {
         try {
-          const d = new Date(isoStr);
-          return d.toLocaleString('es-ES', {
+          return new Date(isoStr).toLocaleString('es-ES', {
             day: '2-digit',
             month: 'short',
             hour: '2-digit',
@@ -1118,36 +2169,162 @@
         }
       }
 
+      function createCheckSvg() {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '13');
+        svg.setAttribute('height', '13');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '3.2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        poly.setAttribute('points', '20 6 9 17 4 12');
+        svg.appendChild(poly);
+        return svg;
+      }
+
+      let renderSeq = 0;
       async function renderNotesList() {
-        notesList.innerHTML = '';
-        const filtered = state.activeFilter === 'Todas'
-          ? state.notes
-          : state.notes.filter((n) => n.categoria === state.activeFilter);
+        const mySeq = ++renderSeq;
+        const q = state.searchQuery;
+
+        const filtered = state.notes.filter((n) => {
+          if (state.activeFilter !== 'Todas' && n.categoria !== state.activeFilter) return false;
+          if (state.activeTagFilter && (!n.tags || !n.tags.includes(state.activeTagFilter))) return false;
+          if (q) {
+            const itemsText = Array.isArray(n.items) ? n.items.map((i) => i.text).join(' ') : '';
+            const haystack = [n.texto || '', itemsText, n.categoria || '', ...(n.tags || [])].join(' ').toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
 
         if (filtered.length === 0) {
+          notesList.innerHTML = '';
           const empty = document.createElement('div');
           empty.className = 'empty-state';
-          empty.textContent = 'No hay notas guardadas en esta categoría.';
+          empty.textContent = state.notes.length === 0
+            ? 'Aún no tienes notas guardadas.'
+            : 'No hay notas que coincidan con el filtro.';
           notesList.appendChild(empty);
           return;
         }
 
+        const fragment = document.createDocumentFragment();
+
         for (const note of filtered) {
+          if (mySeq !== renderSeq) return;
+
           const card = document.createElement('article');
           card.className = 'note-card';
 
           const meta = document.createElement('div');
           meta.className = 'note-meta';
+          const metaLeft = document.createElement('div');
+          metaLeft.className = 'note-meta-left';
+
           const catBadge = document.createElement('span');
           catBadge.className = 'note-cat-badge';
           catBadge.textContent = note.categoria;
+          metaLeft.appendChild(catBadge);
+
+          const isChecklist = note.tipo === 'lista' && Array.isArray(note.items);
+          let listBadge = null;
+          if (isChecklist) {
+            const doneCount = note.items.filter((i) => i.done).length;
+            listBadge = document.createElement('span');
+            listBadge.className = 'note-list-badge';
+            listBadge.textContent = '☑ ' + doneCount + '/' + note.items.length;
+            metaLeft.appendChild(listBadge);
+          }
+
           const dateSpan = document.createElement('span');
           dateSpan.textContent = formatLocalDate(note.fecha_iso);
-          meta.appendChild(catBadge);
+          meta.appendChild(metaLeft);
           meta.appendChild(dateSpan);
           card.appendChild(meta);
 
-          if (note.texto) {
+          if (isChecklist) {
+            const checklistEl = document.createElement('div');
+            checklistEl.className = 'checklist';
+
+            note.items.forEach((item, idx) => {
+              const row = document.createElement('div');
+              row.className = 'check-item' + (item.done ? ' done' : '');
+              row.setAttribute('role', 'checkbox');
+              row.setAttribute('aria-checked', String(Boolean(item.done)));
+              row.tabIndex = 0;
+
+              const box = document.createElement('span');
+              box.className = 'check-box';
+              if (item.done) box.appendChild(createCheckSvg());
+
+              const lbl = document.createElement('span');
+              lbl.className = 'check-label';
+              lbl.textContent = item.text;
+
+              const toggleItem = () => {
+                item.done = !item.done;
+                row.classList.toggle('done', item.done);
+                row.setAttribute('aria-checked', String(item.done));
+                box.innerHTML = '';
+                if (item.done) box.appendChild(createCheckSvg());
+                const doneCount = note.items.filter((i) => i.done).length;
+                if (listBadge) listBadge.textContent = '☑ ' + doneCount + '/' + note.items.length;
+                persistNotes();
+                if (navigator.vibrate) navigator.vibrate(15);
+              };
+
+              row.addEventListener('click', toggleItem);
+              row.addEventListener('keydown', (e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                  e.preventDefault();
+                  toggleItem();
+                }
+              });
+
+              row.appendChild(box);
+              row.appendChild(lbl);
+              checklistEl.appendChild(row);
+            });
+
+            card.appendChild(checklistEl);
+
+            // Compact inline add item
+            const addRow = document.createElement('div');
+            addRow.className = 'inline-add-row';
+            const addInput = document.createElement('input');
+            addInput.type = 'text';
+            addInput.className = 'inline-add-input';
+            addInput.placeholder = '+ Añadir ítem...';
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'inline-add-btn';
+            addBtn.textContent = '+';
+
+            const submitNewItem = () => {
+              const val = addInput.value.trim();
+              if (!val) return;
+              note.items.push({ text: val, done: false });
+              note.texto = note.items.map((it) => it.text).join('\n');
+              persistNotes();
+              renderNotesList();
+            };
+
+            addBtn.addEventListener('click', submitNewItem);
+            addInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                submitNewItem();
+              }
+            });
+
+            addRow.appendChild(addInput);
+            addRow.appendChild(addBtn);
+            card.appendChild(addRow);
+          } else if (note.texto) {
             const p = document.createElement('div');
             p.className = 'note-text';
             p.textContent = note.texto;
@@ -1158,127 +2335,472 @@
             const tagsDiv = document.createElement('div');
             tagsDiv.className = 'note-tags';
             note.tags.forEach((t) => {
-              const span = document.createElement('span');
-              span.className = 'note-tag';
-              span.textContent = '#' + t;
-              tagsDiv.appendChild(span);
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'note-tag';
+              btn.textContent = '#' + t;
+              btn.addEventListener('click', () => {
+                state.activeTagFilter = state.activeTagFilter === t ? null : t;
+                renderFilterBar();
+                renderNotesList();
+              });
+              tagsDiv.appendChild(btn);
             });
             card.appendChild(tagsDiv);
           }
 
+          let imgDataUrl = null;
           if (note.imagen_ref) {
-            const dataUrl = await getImageFromCache(note.imagen_ref);
-            if (dataUrl) {
+            imgDataUrl = await getImageFromCache(note.imagen_ref);
+            if (mySeq !== renderSeq) return;
+            if (imgDataUrl) {
               const img = document.createElement('img');
               img.className = 'note-img';
-              img.src = dataUrl;
+              img.src = imgDataUrl;
               img.alt = 'Foto de la nota';
+              img.addEventListener('click', () => openLightbox(imgDataUrl));
               card.appendChild(img);
-            } else {
-              const refNote = document.createElement('div');
-              refNote.style.fontSize = '0.8rem';
-              refNote.style.color = '#94a3b8';
-              refNote.textContent = 'Ref. imagen: ' + note.imagen_ref;
-              card.appendChild(refNote);
             }
           }
 
           const footer = document.createElement('div');
           footer.className = 'note-footer';
-          const idHint = document.createElement('span');
-          idHint.style.fontSize = '0.72rem';
-          idHint.style.color = '#64748b';
-          idHint.textContent = note.id;
+
+          const actionsDiv = document.createElement('div');
+          actionsDiv.className = 'note-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'note-link-btn';
+          editBtn.textContent = 'Editar';
+          editBtn.addEventListener('click', () => openEditModal(note));
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'note-link-btn';
+          copyBtn.textContent = 'Copiar';
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await copyTextToClipboard(formatNoteForShareOrCopy(note));
+              showToast('Copiado');
+            } catch (e) {
+              showToast('No se pudo copiar', 'error');
+            }
+          });
+
+          const shareBtn = document.createElement('button');
+          shareBtn.type = 'button';
+          shareBtn.className = 'note-link-btn';
+          shareBtn.textContent = 'Compartir';
+          shareBtn.addEventListener('click', () => shareNote(note, imgDataUrl));
+
+          actionsDiv.appendChild(editBtn);
+          actionsDiv.appendChild(copyBtn);
+          actionsDiv.appendChild(shareBtn);
+
+          if (isChecklist && note.items.some((i) => i.done)) {
+            const cleanBtn = document.createElement('button');
+            cleanBtn.type = 'button';
+            cleanBtn.className = 'note-link-btn';
+            cleanBtn.textContent = 'Limpiar tachados';
+            cleanBtn.addEventListener('click', () => {
+              const remaining = note.items.filter((i) => !i.done);
+              if (remaining.length === 0) {
+                deleteNoteWithUndo(note);
+                return;
+              }
+              note.items = remaining;
+              note.texto = note.items.map((it) => it.text).join('\n');
+              persistNotes();
+              renderNotesList();
+            });
+            actionsDiv.appendChild(cleanBtn);
+          }
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.className = 'note-del-btn';
+          delBtn.className = 'note-link-btn del';
           delBtn.textContent = 'Eliminar';
-          delBtn.addEventListener('click', () => {
-            state.notes = state.notes.filter((n) => n.id !== note.id);
-            persistNotes();
-            updateNotesCount();
-            renderNotesList();
-            showToast('Nota eliminada');
-          });
+          delBtn.addEventListener('click', () => deleteNoteWithUndo(note));
 
-          footer.appendChild(idHint);
+          footer.appendChild(actionsDiv);
           footer.appendChild(delBtn);
           card.appendChild(footer);
-          notesList.appendChild(card);
+          fragment.appendChild(card);
         }
+
+        if (mySeq !== renderSeq) return;
+        notesList.innerHTML = '';
+        notesList.appendChild(fragment);
       }
 
-      // Export & Copy JSON
-      exportJsonBtn.addEventListener('click', () => {
-        if (state.notes.length === 0) {
-          showToast('No hay notas para exportar');
+      // Delete with Undo
+      function deleteNoteWithUndo(note) {
+        const originalIndex = state.notes.findIndex((n) => n.id === note.id);
+        if (originalIndex === -1) return;
+
+        state.notes.splice(originalIndex, 1);
+        persistNotes();
+        updateNotesCount();
+        renderNotesList();
+
+        if (note.imagen_ref) {
+          pendingDeleteTimers[note.id] = setTimeout(() => {
+            deleteImageFromCache(note.imagen_ref);
+            delete pendingDeleteTimers[note.id];
+          }, 4600);
+        }
+
+        showToast('Nota eliminada', 'info', () => {
+          if (pendingDeleteTimers[note.id]) {
+            clearTimeout(pendingDeleteTimers[note.id]);
+            delete pendingDeleteTimers[note.id];
+          }
+          state.notes.splice(Math.min(originalIndex, state.notes.length), 0, note);
+          persistNotes();
+          updateNotesCount();
+          renderNotesList();
+          showToast('Nota restaurada');
+        }, 4500);
+      }
+
+      // Edit Note Modal
+      function openEditModal(note) {
+        state.editingNoteId = note.id;
+        state.editCategory = note.categoria;
+        state.editTags = [...(note.tags || [])];
+        state.editIsChecklist = note.tipo === 'lista' && Array.isArray(note.items);
+        editNoteText.value = state.editIsChecklist
+          ? note.items.map((i) => i.text).join('\n')
+          : (note.texto || '');
+        editListModeBtn.classList.toggle('active', state.editIsChecklist);
+        renderEditSelectors();
+        openModal(editModal);
+      }
+
+      editListModeBtn.addEventListener('click', () => {
+        state.editIsChecklist = !state.editIsChecklist;
+        editListModeBtn.classList.toggle('active', state.editIsChecklist);
+      });
+
+      function renderEditSelectors() {
+        renderCategoryPills(editCategoryGrid, state.editCategory, (cat) => {
+          state.editCategory = cat;
+          renderEditSelectors();
+        });
+        renderTagPills(editTagGrid, state.editTags, (tag) => {
+          if (state.editTags.includes(tag)) {
+            state.editTags = state.editTags.filter((t) => t !== tag);
+          } else {
+            state.editTags.push(tag);
+          }
+          renderEditSelectors();
+        });
+      }
+
+      saveEditBtn.addEventListener('click', () => {
+        const idx = state.notes.findIndex((n) => n.id === state.editingNoteId);
+        if (idx === -1) {
+          closeModal(editModal);
           return;
         }
-        const jsonStr = JSON.stringify(state.notes, null, 2);
+        const updatedText = editNoteText.value.trim();
+        if (!updatedText && !state.notes[idx].imagen_ref) {
+          showToast('La nota no puede quedar vacía sin foto', 'error');
+          return;
+        }
+
+        const prevItems = Array.isArray(state.notes[idx].items) ? state.notes[idx].items : [];
+        const isList = state.editIsChecklist && updatedText.length > 0;
+        const newItems = isList ? parseChecklistItems(updatedText, prevItems) : null;
+
+        state.notes[idx] = {
+          ...state.notes[idx],
+          tipo: isList ? 'lista' : 'nota',
+          texto: isList ? newItems.map((i) => i.text).join('\n') : updatedText,
+          items: newItems,
+          categoria: state.editCategory,
+          tags: [...state.editTags]
+        };
+        persistNotes();
+        closeModal(editModal);
+        renderNotesList();
+        showToast('Nota actualizada');
+      });
+
+      // Export, Backup & Import
+      function triggerJsonDownload(filename, jsonStr) {
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'notas_captura_rapida_' + new Date().toISOString().slice(0, 10) + '.json';
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Archivo JSON descargado');
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+
+      async function buildFullBackupJson() {
+        const images = {};
+        for (const note of state.notes) {
+          if (note.imagen_ref) {
+            const dataUrl = await getImageFromCache(note.imagen_ref);
+            if (dataUrl) images[note.imagen_ref] = dataUrl;
+          }
+        }
+        return JSON.stringify({
+          version: 2,
+          exported_at: new Date().toISOString(),
+          notes: state.notes,
+          images
+        }, null, 2);
+      }
+
+      openExportBtn.addEventListener('click', () => {
+        if (state.notes.length === 0) {
+          showToast('No hay notas para exportar', 'info');
+          return;
+        }
+        openModal(exportModal);
+      });
+
+      exportLightBtn.addEventListener('click', () => {
+        triggerJsonDownload('notas_captura_rapida_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(state.notes, null, 2));
+        closeModal(exportModal);
+        showToast('JSON ligero descargado');
+      });
+
+      exportFullBtn.addEventListener('click', async () => {
+        showToast('Preparando backup...', 'info', null, 1500);
+        const jsonStr = await buildFullBackupJson();
+        triggerJsonDownload('backup_completo_' + new Date().toISOString().slice(0, 10) + '.json', jsonStr);
+        closeModal(exportModal);
+        showToast('Backup completo descargado');
       });
 
       copyJsonBtn.addEventListener('click', async () => {
-        if (state.notes.length === 0) {
-          showToast('No hay notas para copiar');
-          return;
-        }
-        const jsonStr = JSON.stringify(state.notes, null, 2);
         try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(jsonStr);
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = jsonStr;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-          }
-          showToast('JSON copiado al portapapeles');
+          await copyTextToClipboard(JSON.stringify(state.notes, null, 2));
+          closeModal(exportModal);
+          showToast('JSON copiado');
         } catch (e) {
-          showToast('No se pudo copiar automáticamente');
+          showToast('No se pudo copiar', 'error');
+        }
+      });
+
+      shareBackupBtn.addEventListener('click', async () => {
+        const jsonStr = JSON.stringify(state.notes, null, 2);
+        const filename = 'notas_captura_rapida_' + new Date().toISOString().slice(0, 10) + '.json';
+        if (navigator.share) {
+          try {
+            const file = new File([jsonStr], filename, { type: 'application/json' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: 'Backup Captura Rápida', files: [file] });
+              closeModal(exportModal);
+              return;
+            }
+            await navigator.share({ title: 'Notas Captura Rápida', text: jsonStr });
+            closeModal(exportModal);
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+        triggerJsonDownload(filename, jsonStr);
+        closeModal(exportModal);
+        showToast('Descargado', 'info');
+      });
+
+      // Import JSON
+      importJsonBtn.addEventListener('click', () => importFileInput.click());
+
+      importFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        importFileInput.value = '';
+        if (!file) return;
+
+        try {
+          const parsed = JSON.parse(await file.text());
+          let importedNotes = [];
+          let importedImages = {};
+
+          if (Array.isArray(parsed)) {
+            importedNotes = parsed;
+          } else if (parsed && Array.isArray(parsed.notes)) {
+            importedNotes = parsed.notes;
+            if (parsed.images && typeof parsed.images === 'object') importedImages = parsed.images;
+          } else {
+            showToast('Formato JSON no reconocido', 'error');
+            return;
+          }
+
+          for (const [refId, dataUrl] of Object.entries(importedImages)) {
+            if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+              await saveImageToCache(refId, dataUrl);
+            }
+          }
+
+          const existingIds = new Set(state.notes.map((n) => n.id));
+          let addedCount = 0;
+          for (const n of importedNotes) {
+            if (n && typeof n === 'object' && n.id && !existingIds.has(n.id)) {
+              state.notes.push(n);
+              existingIds.add(n.id);
+              addedCount++;
+            }
+          }
+
+          state.notes.sort((a, b) => new Date(b.fecha_iso || 0) - new Date(a.fecha_iso || 0));
+          persistNotes();
+          updateNotesCount();
+          renderNotesList();
+          showToast(addedCount > 0 ? addedCount + ' notas importadas' : 'Sin notas nuevas', addedCount > 0 ? 'success' : 'info');
+        } catch (err) {
+          showToast('Error al leer JSON', 'error');
         }
       });
 
       // Clear all modal
       clearAllBtn.addEventListener('click', () => {
         if (state.notes.length === 0) {
-          showToast('La lista ya está vacía');
+          showToast('La lista ya está vacía', 'info');
           return;
         }
-        confirmModal.classList.add('open');
+        openModal(confirmModal);
       });
 
-      cancelClearBtn.addEventListener('click', () => {
-        confirmModal.classList.remove('open');
-      });
+      cancelClearBtn.addEventListener('click', () => closeModal(confirmModal));
 
       confirmClearBtn.addEventListener('click', async () => {
+        Object.keys(pendingDeleteTimers).forEach((k) => {
+          clearTimeout(pendingDeleteTimers[k]);
+          delete pendingDeleteTimers[k];
+        });
         state.notes = [];
         persistNotes();
         await clearImageCache();
         updateNotesCount();
         renderNotesList();
-        confirmModal.classList.remove('open');
+        closeModal(confirmModal);
         showToast('Notas eliminadas');
       });
 
+      // Settings Modal
+      function renderManageList(container, items, onRemove, minCount) {
+        container.innerHTML = '';
+        items.forEach((item) => {
+          const pill = document.createElement('span');
+          pill.className = 'manage-pill';
+          const lbl = document.createElement('span');
+          lbl.textContent = item;
+          pill.appendChild(lbl);
+
+          if (items.length > minCount) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.textContent = '×';
+            del.setAttribute('aria-label', 'Quitar ' + item);
+            del.addEventListener('click', () => onRemove(item));
+            pill.appendChild(del);
+          }
+          container.appendChild(pill);
+        });
+      }
+
+      function renderSettingsUI() {
+        amoledToggle.checked = settings.amoled;
+        speechLangSelect.value = settings.speechLang;
+
+        renderManageList(manageCategoriesList, settings.categories, (cat) => {
+          settings.categories = settings.categories.filter((c) => c !== cat);
+          if (!settings.categories.includes(state.selectedCategory)) {
+            state.selectedCategory = settings.categories[0];
+          }
+          persistSettings();
+          renderSettingsUI();
+          renderCategories();
+          renderFilterBar();
+        }, 1);
+
+        renderManageList(manageTagsList, settings.tags, (tag) => {
+          settings.tags = settings.tags.filter((t) => t !== tag);
+          state.selectedTags = state.selectedTags.filter((t) => t !== tag);
+          persistSettings();
+          renderSettingsUI();
+          renderTags();
+        }, 0);
+      }
+
+      openSettingsBtn.addEventListener('click', () => {
+        renderSettingsUI();
+        openModal(settingsModal);
+      });
+
+      amoledToggle.addEventListener('change', () => {
+        settings.amoled = amoledToggle.checked;
+        persistSettings();
+        applyTheme();
+      });
+
+      speechLangSelect.addEventListener('change', () => {
+        settings.speechLang = speechLangSelect.value;
+        persistSettings();
+        if (!state.isRecording) resetVoiceUI();
+      });
+
+      function addCustomItem(inputEl, list) {
+        const val = inputEl.value.trim().replace(/^#/, '');
+        if (!val) return;
+        if (list.some((x) => x.toLowerCase() === val.toLowerCase())) {
+          showToast('Ya existe "' + val + '"', 'info');
+          return;
+        }
+        list.push(val);
+        inputEl.value = '';
+        persistSettings();
+        renderSettingsUI();
+        renderCategories();
+        renderTags();
+        renderFilterBar();
+      }
+
+      addCatBtn.addEventListener('click', () => addCustomItem(newCatInput, settings.categories));
+      addTagBtn.addEventListener('click', () => addCustomItem(newTagInput, settings.tags));
+
+      resetDefaultsBtn.addEventListener('click', () => {
+        settings.categories = [...DEFAULT_CATEGORIES];
+        settings.tags = [...DEFAULT_TAGS];
+        state.selectedCategory = settings.categories[0];
+        state.selectedTags = [];
+        persistSettings();
+        renderSettingsUI();
+        renderCategories();
+        renderTags();
+        renderFilterBar();
+        showToast('Valores restaurados');
+      });
+
+      // PWA
+      function initPWA() {
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+      }
+
       // Init
+      loadSettings();
+      applyTheme();
       loadNotes();
       renderCategories();
       renderTags();
       updateNotesCount();
+      resetVoiceUI();
+      loadDraft();
+      initPWA();
     })();
   </script>
 </body>

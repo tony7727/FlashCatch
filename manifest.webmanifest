@@ -1,0 +1,20 @@
+{
+  "name": "Captura Rápida — Notas al Instante",
+  "short_name": "Captura Rápida",
+  "description": "Captura rápida de notas por voz, texto y foto optimizada para móvil.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
